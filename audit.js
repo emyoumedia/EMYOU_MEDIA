@@ -95,9 +95,10 @@
       const now = Date.now();
       const raw = localStorage.getItem('emyou_audit_limit');
       let history = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(history)) history = []; // tampered/corrupt value
       // Keep entries from last 10 minutes
       history = history.filter(ts => now - ts < 10 * 60 * 1000);
-      if (history.length >= 6) {
+      if (history.length >= 5) { // BUG FIX (B-9): comment said 5, code allowed 6
         return false;
       }
       history.push(now);

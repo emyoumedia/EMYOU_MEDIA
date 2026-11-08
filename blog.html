@@ -37,6 +37,9 @@
     .blog-read { font-family:var(--ff);font-size:.68rem;font-weight:700;background:var(--grad-text);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:.04em; }
     .topic-pills { display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center; }
     .topic-pill { font-family:var(--ff);font-size:.68rem;font-weight:600;letter-spacing:.10em;text-transform:uppercase;padding:8px 18px;border:1px solid rgba(123,47,247,.25);border-radius:var(--rpill);color:var(--text-secondary);background:rgba(123,47,247,.06);transition:all .3s;cursor:pointer; }
+    /* <button> reset so the pills keep their original look */
+    button.topic-pill { appearance:none;-webkit-appearance:none;line-height:inherit; }
+    .topic-pill:focus-visible { outline:2px solid var(--orange);outline-offset:2px; }
     .topic-pill:hover,.topic-pill.active { border-color:var(--purple);background:rgba(123,47,247,.15);color:var(--white); }
     .blog-card.hidden { display:none; }
     .no-results { display:none;grid-column:1/-1;text-align:center;padding:3rem 1rem; }
@@ -87,13 +90,13 @@
 <section class="sec sec-accent" aria-label="Blog categories">
   <div class="wrap">
     <div class="topic-pills rv">
-      <span class="topic-pill active" data-filter="all">All Topics</span>
-      <span class="topic-pill" data-filter="seo">SEO</span>
-      <span class="topic-pill" data-filter="paid-advertising">Paid Advertising</span>
-      <span class="topic-pill" data-filter="branding">Branding</span>
-      <span class="topic-pill" data-filter="content-strategy">Content Strategy</span>
-      <span class="topic-pill" data-filter="business-growth">Business Growth</span>
-        <span class="topic-pill" data-filter="digital-marketing">Digital Marketing</span>
+      <button type="button" class="topic-pill active" data-filter="all" aria-pressed="true">All Topics</button>
+      <button type="button" class="topic-pill" data-filter="seo" aria-pressed="false">SEO</button>
+      <button type="button" class="topic-pill" data-filter="paid-advertising" aria-pressed="false">Paid Advertising</button>
+      <button type="button" class="topic-pill" data-filter="branding" aria-pressed="false">Branding</button>
+      <button type="button" class="topic-pill" data-filter="content-strategy" aria-pressed="false">Content Strategy</button>
+      <button type="button" class="topic-pill" data-filter="business-growth" aria-pressed="false">Business Growth</button>
+        <button type="button" class="topic-pill" data-filter="digital-marketing" aria-pressed="false">Digital Marketing</button>
     </div>
   </div>
 </section>
@@ -102,6 +105,9 @@
 <section class="sec sec-dark" aria-labelledby="posts-heading">
   <div class="wrap">
     <div class="blog-grid">
+      <!-- Posts written in the CMS (/admin) are inserted between these markers by scripts/build.mjs. Do not edit by hand. -->
+      <!-- CMS:POSTS:START -->
+      <!-- CMS:POSTS:END -->
 
       <a href="/blog-meta-ads-india-2026" class="blog-card rv" data-category="paid-advertising">
         <div class="blog-card-img"><img src="https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=700&q=80" alt="Meta Ads campaign on laptop screen" loading="lazy"></div>
@@ -182,10 +188,7 @@
       No fluff — just practical digital marketing insights, case studies, and growth strategies sent every week.
     </p>
     <form class="rv d3" id="newsletter-form" style="display:flex;gap:.75rem;max-width:460px;margin:0 auto;flex-wrap:wrap">
-      <input type="hidden" name="access_key" value="692ea3e7-828f-4d72-9f6a-e029493e5ae8">
-      <input type="hidden" name="subject" value="Newsletter Subscription — EmYou Media">
-      <input type="hidden" name="from_name" value="EmYou Media Newsletter">
-      <input type="checkbox" name="botcheck" style="display:none">
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="email" name="email" required placeholder="your@email.com" aria-label="Email address for weekly insights" style="flex:1;min-width:200px;background:var(--glass-bg);border:var(--glass-border);border-radius:var(--rpill);padding:13px 20px;color:var(--white);font-family:var(--ff);font-size:.84rem;outline:none">
       <button type="submit" class="btn btn-primary" style="flex-shrink:0">Subscribe →</button>
     </form>
@@ -217,8 +220,9 @@
     pills.forEach(function (pill) {
       pill.addEventListener('click', function () {
         // Update active pill
-        pills.forEach(function (p) { p.classList.remove('active'); });
+        pills.forEach(function (p) { p.classList.remove('active'); p.setAttribute('aria-pressed', 'false'); });
         pill.classList.add('active');
+        pill.setAttribute('aria-pressed', 'true');
 
         var filter = pill.getAttribute('data-filter');
 
