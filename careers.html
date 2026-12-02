@@ -92,7 +92,7 @@
     <p class="rv d2">
       We're a young, ambitious agency that welcomes all creative and digital talent.
       Whether you're a marketer, designer, developer, or storyteller — if you have skill and hunger, there's a place for you here.<br><br>
-      <strong style="color:var(--white)">Right now, we're actively hiring a <strong>Video Editor</strong> and a <strong>Sales Executive</strong>
+      <span style="color:var(--white);font-weight:600">Right now, we're actively hiring a <strong>Video Editor</strong> and a <strong>Sales Executive</strong>.</span>
     </p>
   </div>
 </section>
@@ -267,7 +267,7 @@
       <div id="frm-wrap">
         <form id="cfrm" novalidate>
         <input type="hidden" name="formType" value="career">
-          <input type="checkbox" name="botcheck" style="display:none">
+          <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="fg-row">
             <div class="fg"><label for="cn">Full Name *</label><input id="cn" type="text" name="name" placeholder="Your full name" autocomplete="name" required></div>
             <div class="fg"><label for="ce">Email Address *</label><input id="ce" type="email" name="email" placeholder="you@email.com" autocomplete="email" required></div>
@@ -333,6 +333,7 @@
 <script>
 (function () {
   const roleSel = document.getElementById('cr');
+  if (!roleSel) return; // guard: role select not on page
   document.querySelectorAll('[data-role]').forEach(btn =>
     btn.addEventListener('click', () => { roleSel.value = btn.dataset.role; }));
   const map = { sales: 'Sales Executive', 'video-editor': 'Video Editor & Motion Designer' };

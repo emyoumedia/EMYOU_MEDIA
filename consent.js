@@ -52,8 +52,18 @@
     if (c.marketing) loadPixel();
   }
 
+  // BUG FIX (B-8): localStorage throws when storage is blocked (Safari private
+  // mode, strict privacy settings). Wrap every access so the banner still works.
+  function store(key, value) {
+    try {
+      if (value === undefined) return localStorage.getItem(key);
+      localStorage.setItem(key, value);
+    } catch (_) { /* storage unavailable — choice lasts for this page view only */ }
+    return null;
+  }
+
   function save(c) {
-    localStorage.setItem(KEY, JSON.stringify(c));
+    store(KEY, JSON.stringify(c));
     apply(c);
     const b = document.getElementById('cc-banner');
     if (b) b.remove();
@@ -69,7 +79,7 @@
       <div class="cc-text">
         <strong>We value your privacy</strong>
         <p>We use cookies to understand how you use our site and to measure our ads.
-        Choose what you're happy with. <a href="privacy.html">Privacy Policy</a></p>
+        Choose what you're happy with. <a href="/privacy">Privacy Policy</a></p>
         <div class="cc-opts" hidden>
           <label><input type="checkbox" checked disabled> Essential (always on)</label>
           <label><input type="checkbox" id="cc-an"> Analytics (Google Analytics)</label>
@@ -77,9 +87,9 @@
         </div>
       </div>
       <div class="cc-btns">
-        <button id="cc-custom" class="cc-ghost">Customise</button>
-        <button id="cc-reject" class="cc-ghost">Reject all</button>
-        <button id="cc-accept" class="cc-main">Accept all</button>
+        <button type="button" id="cc-custom" class="cc-ghost">Customise</button>
+        <button type="button" id="cc-reject" class="cc-ghost">Reject all</button>
+        <button type="button" id="cc-accept" class="cc-main">Accept all</button>
       </div>`;
     document.body.appendChild(el);
 
@@ -116,7 +126,10 @@
   document.head.appendChild(css);
 
   // ── Init ──
-  const saved = localStorage.getItem(KEY);
-  if (saved) { try { apply(JSON.parse(saved)); } catch (e) { showBanner(); } }
+  const saved = store(KEY);
+  // Only trust a well-formed saved choice (a tampered value falls back to the banner).
+  let parsed = null;
+  try { parsed = saved ? JSON.parse(saved) : null; } catch (_) { parsed = null; }
+  if (parsed && typeof parsed === 'object') apply({ analytics: parsed.analytics === true, marketing: parsed.marketing === true });
   else showBanner();
 })();

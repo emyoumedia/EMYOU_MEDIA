@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The CMS must never appear in Google. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>EmYou Media — Content Manager</title>
+  <link rel="icon" href="/favicon.ico">
+  <!-- Absolute path: works whether the page is opened as /admin or /admin/ -->
+  <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url">
+</head>
+<body>
+  <!-- Stop Decap from starting before cms.js adds runtime settings. -->
+  <script src="/admin/manual-init.js"></script>
+  <!--
+    Decap CMS, pinned to an exact version. `integrity` (Subresource Integrity)
+    makes the browser refuse the file if the CDN ever serves different bytes.
+    To upgrade: see docs/CMS-GUIDE.md → "Upgrading Decap CMS".
+  -->
+  <script src="https://unpkg.com/decap-cms@3.16.3/dist/decap-cms.js"
+          integrity="sha384-A/Gdn928CNLufmnGWGs9RM4Q9o8bSNLeJERqBFrBjwzL7FRpoLT3MPF8Tl0+Wd2p"
+          crossorigin="anonymous"></script>
+  <script src="/admin/cms.js"></script>
+</body>
+</html>

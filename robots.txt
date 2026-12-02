@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+# Content manager and API endpoints are not pages
+Disallow: /admin
+Disallow: /api/
+
 Sitemap: https://emyoumedia.com/sitemap.xml

@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Decap CMS configuration — what editors can edit at https://emyoumedia.com/admin
+# Docs: https://decapcms.org/docs/configuration-options/
+# ─────────────────────────────────────────────────────────────────────────────
+backend:
+  name: github
+  repo: emyoumedia/EMYOU_MEDIA
+  branch: main
+  auth_endpoint: api/auth          # served by api/auth.js
+  # base_url is set at runtime in admin/cms.js (current site origin)
+  commit_messages:
+    create: 'cms: create {{collection}} “{{slug}}”'
+    update: 'cms: update {{collection}} “{{slug}}”'
+    delete: 'cms: delete {{collection}} “{{slug}}”'
+    uploadMedia: 'cms: upload “{{path}}”'
+    deleteMedia: 'cms: delete “{{path}}”'
+
+# Editorial workflow: every post is saved as Draft → In Review → Ready.
+# Each draft becomes a GitHub pull request, so Vercel builds a preview link and
+# you have a full history of who changed what. Publishing merges it.
+publish_mode: editorial_workflow
+
+site_url: https://emyoumedia.com
+display_url: https://emyoumedia.com
+logo_url: /logo.png
+locale: en
+
+media_folder: images/uploads       # where uploaded images are stored in the repo
+public_folder: /images/uploads     # URL they are served from
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    description: >
+      Posts are published at /blog-<slug> and automatically added to the Blog
+      page and sitemap. Untick "Draft" to make a post visible on the website.
+    folder: content/blog
+    create: true
+    slug: '{{slug}}'
+    extension: md
+    format: frontmatter
+    sortable_fields: [date, title, category]
+    summary: '{{title}} — {{date | date("YYYY-MM-DD")}}{{draft | ternary(" (draft)", "")}}'
+    preview_path: 'blog-{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string, hint: 'Shown as the page heading and in Google results (aim for under 60 characters).',
+          pattern: ['^.{5,110}$', 'Between 5 and 110 characters'] }
+      - { label: Description, name: description, widget: text, hint: 'Summary for Google and social media (aim for 120–160 characters).',
+          pattern: ['^[\s\S]{20,300}$', 'Between 20 and 300 characters'] }
+      - { label: Publish date, name: date, widget: datetime, format: 'YYYY-MM-DD', date_format: 'YYYY-MM-DD', time_format: false }
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - { label: SEO, value: seo }
+          - { label: Paid Advertising, value: paid-advertising }
+          - { label: Branding, value: branding }
+          - { label: Content Strategy, value: content-strategy }
+          - { label: Business Growth, value: business-growth }
+          - { label: Digital Marketing, value: digital-marketing }
+      - { label: Cover image, name: image, widget: image, required: false,
+          hint: 'Landscape image, at least 1400px wide. Leave empty to use the default image.' }
+      - { label: Cover image description (alt text), name: image_alt, widget: string, required: false,
+          hint: 'Describe the image for screen readers and SEO.' }
+      - { label: Author, name: author, widget: string, default: EmYou Media }
+      - { label: Reading time (minutes), name: read_time, widget: number, value_type: int, min: 1, max: 60, default: 5 }
+      - { label: Tags, name: tags, widget: list, required: false, max: 12 }
+      - { label: Draft (hidden from the website), name: draft, widget: boolean, default: true }
+      - { label: Body, name: body, widget: markdown,
+          hint: 'Use Heading 2 for sections. Raw HTML is cleaned automatically when the site is built.' }

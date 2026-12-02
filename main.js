@@ -104,18 +104,28 @@
     const icons = { error: '⚠️', success: '✅', info: 'ℹ️' };
     const t = document.createElement('div');
     t.className = 'em-toast ' + type;
-    t.innerHTML = `
-      <span class="em-toast-icon">${icons[type] || '💬'}</span>
-      <div class="em-toast-body">
-        <div class="em-toast-title">${title}</div>
-        <div class="em-toast-msg">${msg}</div>
-      </div>
-      <button class="em-toast-close" aria-label="Close">✕</button>
-    `;
-    const close = t.querySelector('.em-toast-close');
+    // SECURITY (S-8): build the toast with textContent, never innerHTML, so a
+    // title/message containing user or server text can't inject HTML/JS.
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      n.className = cls;
+      if (text != null) n.textContent = String(text);
+      return n;
+    };
+    const body = el('div', 'em-toast-body');
+    body.append(el('div', 'em-toast-title', title), el('div', 'em-toast-msg', msg));
+    const close = el('button', 'em-toast-close', '✕');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    t.append(el('span', 'em-toast-icon', icons[type] || '💬'), body, close);
+    let gone = false;
     const dismiss = () => {
+      if (gone) return; // BUG FIX (B-5): click + auto-timer both called this
+      gone = true;
       t.classList.add('out');
       t.addEventListener('animationend', () => t.remove(), { once: true });
+      setTimeout(() => t.remove(), 600); // fallback if animations are disabled
     };
     close.addEventListener('click', dismiss);
     setTimeout(dismiss, duration);
@@ -479,7 +489,9 @@ function setActiveNav() {
   // Clear hardcoded/old state
   document.querySelectorAll('.nlinks a, .ndrop-menu a').forEach(a => a.classList.remove('active'));
 
-  const links = Array.from(document.querySelectorAll('.nlinks a, .ndrop-menu a')).map(a => {
+  // BUG FIX (B-6): skip links without href (new URL(null) used to throw and
+  // stop the rest of main.js on that page).
+  const links = Array.from(document.querySelectorAll('.nlinks a[href], .ndrop-menu a[href]')).map(a => {
     const u = new URL(a.getAttribute('href'), location.origin);
     return { a, path: norm(u.pathname), hash: u.hash };
   });
@@ -493,7 +505,8 @@ function setActiveNav() {
   matches.forEach(l => {
     l.a.classList.add('active');
     const parent = l.a.closest('.ndrop');          // highlight "Services ▾" for dropdown items
-    if (parent) parent.querySelector(':scope > a').classList.add('active');
+    const parentLink = parent && parent.querySelector(':scope > a');
+    if (parentLink) parentLink.classList.add('active');
   });
 }
 setActiveNav();
